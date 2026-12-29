@@ -78,7 +78,6 @@ import DeleteObject from "../ListObjects/DeleteObject";
 import SetLegalHoldModal from "../ObjectDetails/SetLegalHoldModal";
 import TagsModal from "../ObjectDetails/TagsModal";
 import InspectObject from "./InspectObject";
-import RenameLongFileName from "../../../../ObjectBrowser/RenameLongFilename";
 import { formatText, useT, useTN } from "i18n";
 import {
   canDisplayObjectVersions,
@@ -160,7 +159,6 @@ const ObjectDetailPanel = ({
   const [inspectModalOpen, setInspectModalOpen] = useState<boolean>(false);
   const [deleteOpen, setDeleteOpen] = useState<boolean>(false);
   const [previewOpen, setPreviewOpen] = useState<boolean>(false);
-  const [longFileOpen, setLongFileOpen] = useState<boolean>(false);
   const dialogOpen =
     shareFileModalOpen ||
     retentionModalOpen ||
@@ -168,8 +166,7 @@ const ObjectDetailPanel = ({
     legalholdOpen ||
     inspectModalOpen ||
     deleteOpen ||
-    previewOpen ||
-    longFileOpen;
+    previewOpen;
   useLayoutEffect(() => {
     onDialogOpenChange?.(dialogOpen);
     return () => onDialogOpenChange?.(false);
@@ -353,10 +350,6 @@ const ObjectDetailPanel = ({
 
   const closeShareModal = () => {
     setShareFileModalOpen(false);
-  };
-
-  const closeFileOpen = () => {
-    setLongFileOpen(false);
   };
 
   const closeDeleteModal = (closeAndReload: boolean) => {
@@ -731,18 +724,6 @@ const ObjectDetailPanel = ({
           />
         )}
       </ModalPresence>
-      <ModalPresence open={Boolean(longFileOpen)}>
-        {longFileOpen && (
-          <RenameLongFileName
-            open={longFileOpen}
-            closeModal={closeFileOpen}
-            currentItem={currentItem}
-            bucketName={bucketName}
-            internalPaths={target.key}
-            actualInfo={actualInfo}
-          />
-        )}
-      </ModalPresence>
 
       {contextMenu ? (
         <ContextMenu
@@ -773,6 +754,7 @@ const ObjectDetailPanel = ({
             "& .ObjectDetailsTitle": {
               display: "flex",
               alignItems: "center",
+              minWidth: 0,
               "& .min-icon": {
                 width: 20,
                 height: 20,
@@ -804,7 +786,7 @@ const ObjectDetailPanel = ({
             title={
               <div className={"ObjectDetailsTitle"}>
                 {displayFileIconName(objectName || "", true)}
-                <span className={"objectNameContainer"}>
+                <span className={"objectNameContainer"} title={objectName}>
                   <bdi dir="ltr">{objectName}</bdi>
                 </span>
               </div>

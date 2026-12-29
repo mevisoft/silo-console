@@ -34,34 +34,20 @@
 > sponsored by MinIO, Inc. The MinIO name is used only to identify the upstream
 > project and compatibility lineage.
 
-## SILO Console 2.7.2
+## SILO Console 2.8.8
 
-**SILO Console 2.7.2** syncs embedded release metadata and embedding/dependency
-documentation for coordinated SILO Server `20261112` delivery, building on
-2.7.1's service-account inline policy tri-state editing (including rendering
-save errors inside the edit modal), strict IAM and bucket policy JSON
-validation, and `--host 0.0.0.0` HTTP-to-HTTPS redirect host preservation
-(unless `CONSOLE_SECURE_TLS_HOST` is set), with Go 1.27.4, silo-pkg v3.16.1,
-and mcli 20261112, plus all 2.7.0 ten-language UI, Arabic RTL, container
-HTTPS/temp-file, and usage-worker capabilities.
-Release artifacts are available on [GitHub Releases](https://github.com/pgsty/silo-console/releases/tag/v2.7.2)
-and changes are detailed in [CHANGELOG.md](CHANGELOG.md#release-v272); see also
-the [2.7.1 release notes](https://silo.pgsty.com/blog/release/console-2.7.1/) and
-[2.7.0 release notes](https://silo.pgsty.com/blog/release/console-2.7.0/).
+Console uses the same client source as mcli 20261226. The Object Browser
+keeps the 120-second page timeout for slow buckets and supports cancellation.
+[Changelog](CHANGELOG.md#release-v288) · [2.8.8 release notes](https://silo.pgsty.com/release/console/2.8.8/) · [Downloads](https://silo.pgsty.com/download/#console)
 
 [English](README.md) · [简体中文](README_ZH.md)
 
-**2.7.2** uses **Go 1.27.4**, **silo-pkg v3.16.1** and the **official mcli
-20261112 release**. MC's tag `RELEASE.2026-11-12T00-00-00Z` is a calendar tag,
-so Go represents its exact released commit as
-`v0.0.0-20261111180825-a37a9f054fba`. The `github.com/minio/mc` import path is
-retained through a replacement with `github.com/pgsty/mc`; this is the released
-source, not a pre-release or floating branch. Exact tags and source commits are
-recorded in [hack/deps-release.json](hack/deps-release.json). Console v2.6.0 retains its
-[original dependency record](https://github.com/pgsty/silo-console/blob/v2.6.0/hack/deps-release.json),
-including silo-pkg v3.15.2 and mcli 20261026. The upstream SDK remains pinned to
-`v7.4.2-0.20261025165926-320af050c445`, which accepts successful HTTP 204 responses
-when removing bucket replication.
+Console 2.8.8 uses Go 1.27.5 and silo-pkg v3.17.6. The MC replacement pins
+`v0.0.0-20261226025856-d0f8ffa4ded5`, the source revision of mcli
+`RELEASE.2026-12-26T00-00-00Z` (`d0f8ffa4ded599b5fd24fd71214b788909e64df6`).
+Current source uses upstream minio-go
+`v7.4.2-0.20261224194505-a625da073cc5`.
+[Dependency record](hack/deps-release.json).
 
 Console v2.6.0 added folder and bucket usage scans with on-demand refresh, durable
 worker support, freshness metadata, and retained-version totals. It also hardens
@@ -72,11 +58,14 @@ in `go.mod`; existing policy semantics and output compatibility selections remai
 See [GitHub Releases](https://github.com/pgsty/silo-console/releases) for publication
 status and artifacts, and [CHANGELOG.md](CHANGELOG.md#release-v272) for 2.7.2 and 2.7.1 changes.
 
-SILO Server 20261109 embeds Console v2.7.0 (`4e91ae506e70`); historical Server
-20261026 embeds Console v2.5.1 (including the IAM cache repair required by
-policy **Reset to default**). Updating standalone Console does not replace an
-older Server's embedded Console; upgrade SILO Server to coordinate both
-components. See the [20261109 coordinated release notes](https://silo.pgsty.com/blog/release/silo-20261109/).
+SILO Server 20261226000000 embeds Console v2.8.7 (`2ed884b48846`) and
+uses the mcli 20261216 source revision. Server 20261216000000 embeds
+Console v2.8.5. Server 20261207070000 embeds Console v2.8.2. Server 20261112 embeds Console
+v2.7.2 (`0e7953ff59c4`); Server 20261109 embeds Console v2.7.0 (`4e91ae506e70`);
+and Server 20261026 embeds Console v2.5.1 (including the IAM cache repair
+required by policy **Reset to default**). Updating standalone Console does not
+replace an older Server's embedded Console; upgrade SILO Server to coordinate
+both components. See [SILO Releases](https://github.com/pgsty/silo/releases) and the [public release matrix](https://silo.pgsty.com/compatibility/versions/).
 
 ## Overview
 
@@ -173,12 +162,12 @@ explicitly configured.
 ### Multilingual
 
 The UI supports English, Chinese, French, German, Russian, Spanish, Brazilian
-Portuguese, Japanese, Arabic and Turkish through a shared language menu. English
+Portuguese, Japanese, Arabic, Turkish and Korean through a shared language menu. English
 is the default and fallback; Chinese has complete first-party coverage. All
 dictionaries are bundled locally, so switching languages works offline without
 additional runtime dependencies. Documentation links use Chinese for Chinese
 and English for other languages. Server messages and log contents stay intact.
-Nine translated catalogs are separate gzip assets loaded with the application;
+Ten translated catalogs are separate gzip assets loaded with the application;
 content hashes allow unchanged catalogs to remain cached for a year. Switching
 languages preserves unsaved form values. Arabic uses right-to-left layout while
 object paths, bucket names, policy JSON and logs retain their original direction.
@@ -239,16 +228,15 @@ and resolves `github.com/minio/minio-go/v7` upstream. The maintained mc source
 keeps the compatibility module path `github.com/minio/mc` and lives in
 `pgsty/mc`. Console pins an immutable Go pseudo-version: either a published
 calendar release or a commit accepted on main with successful CI. The current
-selection is the published mcli 20261112 source recorded in
-`hack/deps-release.json`. Selecting it
-as a dependency does not create another mcli release. An embedding server must
+selection is `d0f8ffa4ded599b5fd24fd71214b788909e64df6` (`d0f8ffa4ded5`) recorded as
+`source_commit` in `hack/deps-release.json`. An embedding server must
 copy this replacement because Go ignores replacements declared by dependency
 modules:
 
 <!-- silo-replacements:begin -->
 ```go
 replace (
-	github.com/minio/mc => github.com/pgsty/mc v0.0.0-20261111180825-a37a9f054fba
+	github.com/minio/mc => github.com/pgsty/mc v0.0.0-20261226025856-d0f8ffa4ded5
 )
 ```
 <!-- silo-replacements:end -->
@@ -301,12 +289,12 @@ previously trusted connections; unset inherited values to restore Keychain
 trust. Certificates in the configured `CAs` directory remain additive to the
 selected root pool.
 
-Outbound identity-provider, SILO/STS, and other HTTP connections use Go's default
-key exchanges. `GODEBUG=tlsmlkem=0` affects those defaults without disabling
-certificate verification; it does not disable ML-DSA signatures.
-`GODEBUG=tlssecpmlkem=0` disables only the SecP hybrids and retains X25519MLKEM768.
-Console's HTTPS listener explicitly uses P-256 and is unaffected by the hybrid-curve override
-change. See the [Go release notes](https://go.dev/doc/go1.27).
+Both Console's inbound HTTPS listener and its outbound identity-provider,
+SILO/STS, and other HTTP connections use Go's default key exchanges.
+`GODEBUG=tlsmlkem=0` disables the default hybrid key exchanges across both
+inbound and outbound TLS without disabling certificate verification; it does not
+disable ML-DSA signatures. `GODEBUG=tlssecpmlkem=0` disables only the SecP
+hybrids and retains X25519MLKEM768. See the [Go release notes](https://go.dev/doc/go1.27).
 
 ## Quick Start
 
@@ -401,18 +389,22 @@ documentation, and accessibility improvements.
 
 <!-- Generated by silo.pgsty.com/bin/contributors.py. -->
 
-As of **2026-11-10**, **6 contributors** are credited in this repository. Every human issue or PR author counts, regardless of merge status. Merged fixes, adopted proposals, and actionable reports receive priority, with first participation guiding the remaining order. Gold rings highlight significant contributions.
+As of **2026-12-01**, **10 contributors** are credited in this repository. The roll recognizes code, pull requests, reports, reviews, and discussions. Gold avatar rings mark significant contributions.
 
 <p align="center">
 <a href="https://github.com/Vonng"><img src="https://silo.pgsty.com/images/contributors/Vonng.svg" width="60" height="60" alt="@Vonng" title="@Vonng — Maintains SILO Console, including fixes, tests, releases, and documentation"></a>
 <a href="https://github.com/cyberbret"><img src="https://silo.pgsty.com/images/contributors/cyberbret.svg" width="60" height="60" alt="@cyberbret" title="@cyberbret — Contributed on-demand folder and bucket usage scans and the optional persistent usage worker"></a>
 <a href="https://github.com/EduardoAndradeMachado"><img src="https://silo.pgsty.com/images/contributors/EduardoAndradeMachado.svg" width="60" height="60" alt="@EduardoAndradeMachado" title="@EduardoAndradeMachado — Contributed Brazilian Portuguese translations to Console"></a>
+<a href="https://github.com/m-aziz-algullu"><img src="https://silo.pgsty.com/images/contributors/m-aziz-algullu.svg" width="60" height="60" alt="@m-aziz-algullu" title="@m-aziz-algullu — Fixed Console downloads for long object paths on Windows"></a>
 <a href="https://github.com/kh0mka"><img src="https://silo.pgsty.com/images/contributors/kh0mka.svg" width="60" height="60" alt="@kh0mka" title="@kh0mka — Reported lost bucket quotas during Console bucket creation, fixed through PR #74"></a>
 <a href="https://github.com/jiri-pejchal"><img src="https://silo.pgsty.com/images/contributors/jiri-pejchal.svg" width="60" height="60" alt="@jiri-pejchal" title="@jiri-pejchal — Reported the Console share proxy&#x27;s exposure of internal metrics"></a>
+<a href="https://github.com/MikeVL"><img src="https://silo.pgsty.com/images/contributors/MikeVL.svg" width="60" height="60" alt="@MikeVL" title="@MikeVL — Reported resync throughput overflow and missing JSON status, both fixed in mcli 20261026"></a>
 <a href="https://github.com/azataiot"><img src="https://silo.pgsty.com/images/contributors/azataiot.svg" width="48" height="48" alt="@azataiot" title="@azataiot — Reported and analyzed high-latency Console health-report truncation during WebSocket close"></a>
+<a href="https://github.com/RodrigoAS28"><img src="https://silo.pgsty.com/images/contributors/RodrigoAS28.svg" width="48" height="48" alt="@RodrigoAS28" title="@RodrigoAS28 — Traced blank Console deep links to the relative asset base path"></a>
+<a href="https://github.com/abjoseph"><img src="https://silo.pgsty.com/images/contributors/abjoseph.svg" width="48" height="48" alt="@abjoseph" title="@abjoseph — Reported broken layout in the Console LDAP configuration table"></a>
 </p>
 
-[View the contribution record](CONTRIBUTORS.md), including actual PR status and work incorporated through later fixes.
+[Claim a contributor card](https://silo.pgsty.com/about/contributors/) · [View the contribution record](CONTRIBUTORS.md)
 
 ## License, Attribution, and Trademarks
 
