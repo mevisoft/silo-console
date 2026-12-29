@@ -113,18 +113,11 @@ Creating a release tag builds the candidate version image and draft GitHub relea
 `latest`.** The tag workflow refuses to overwrite a published release. A draft
 retry may replace candidate artifacts after reproducing and verifying them.
 
-After publishing the verified draft, run `publish-image.yaml` from `main`
-with the stable tag. Then run `promote-image.yaml` manually with the same tag.
+Publishing the verified draft starts `promote-image.yaml`; it can also be run
+manually from `luisml` with the same tag.
 Promotion requires anonymous access, verifies signatures, provenance and
 SBOM attestations, and checks the current stable GitHub release again
 immediately before advancing `latest`.
-
-If publication stops after signing the image and its SPDX attestation, rerun
-`publish-image.yaml` on `main` with the same tag and its exact `resume_digest`.
-This path skips the build. It checks the signatures, index annotations, both
-anonymous platform pulls, packaged binaries and license files against the
-verified release inputs before completing provenance. Only promote after
-the verification job succeeds. A normal run still refuses to replace a tag.
 
 After the first push, set the `silo-console` package to public in the GitHub
 package settings (packages created by `GITHUB_TOKEN` start private). If anonymous

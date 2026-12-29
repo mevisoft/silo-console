@@ -1,15 +1,19 @@
 # Release procedure
 
 Pushing a signed `v*` tag starts `.github/workflows/release.yaml`. It creates
-a GitHub draft and verifies the checksums, signatures and provenance.
-After publishing the draft, use the two manual image workflows in order
-to publish the versioned Docker Hub image and promote its digest to `latest`.
+a GitHub draft, publishes the versioned image and verifies the checksums,
+signatures and provenance. Publishing that draft starts
+`promote-image.yaml`, which promotes the verified digest to `latest`.
+
+Push only the tag: do not create the GitHub release by hand. A release that is
+already published makes `release.yaml` refuse to run and starts the promotion
+before the image exists.
 
 The official image is `ghcr.io/mevisoft/silo-console`. Publishing uses the
 workflow `GITHUB_TOKEN`; after the first push set the package to public in the
 GitHub package settings before running a promotion workflow.
 
-The separate image publication steps apply from v2.8.5. Older assets do not acquire the new verification
+Older assets do not acquire the new verification
 contract retroactively; see [release-contract.md](release-contract.md).
 
 ## 1. Prepare one candidate commit
@@ -65,30 +69,17 @@ exercise the downloaded binaries before publishing the draft in GitHub.
 If an upload fails, retry only while the release is a draft. The workflow
 refuses to overwrite a published release.
 
-### Publish an image for an existing signed release
+### Retry the promotion
 
-`publish-image.yaml` packages the already-published Linux amd64/arm64 binaries
-into the tagged source's scratch image. It verifies the original checksum signature, GitHub provenance and
-source commit, checks the binaries and legal files, then signs and attests the
-new image. Binary, package, source and checksum assets retain their original
-bytes and tag. The image SBOM is updated to describe the Docker Hub image;
-an existing versioned image is never overwritten.
+Publishing the draft promotes the image automatically. If that run fails, for
+example because the package is still private, correct the cause and rerun it:
 
 ```sh
-gh workflow run publish-image.yaml --repo pgsty/silo-console --ref main -f tag=vX.Y.Z
-# Wait for successful publication and verification, then promote the same tag.
-gh workflow run promote-image.yaml --repo pgsty/silo-console --ref main -f tag=vX.Y.Z
+gh workflow run promote-image.yaml --repo mevisoft/silo-console --ref luisml -f tag=vX.Y.Z
 ```
 
-If GitHub publication stops after the image and its SPDX attestation
-have been signed, pass `-f resume_digest=sha256:…` with the original tag to
-`publish-image.yaml`. Use the digest from the original build. The workflow
-checks the published index, signatures and release payloads before attaching
-provenance and the image SBOM. See the [release contract](release-contract.md#publication-on-docker-hub).
-
-The image's signing identity is `publish-image.yaml@refs/heads/main`; the
-original binaries retain `release.yaml@refs/tags/vX.Y.Z`. Image provenance
-records both the packaging workflow commit and the signed release inputs.
+The image and the binaries share the signing identity
+`release.yaml@refs/tags/vX.Y.Z`.
 See [release-contract.md](release-contract.md) for verification commands.
 
 ## 5. Version metadata
